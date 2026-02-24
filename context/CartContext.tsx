@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react'
 
 export type CartItem = {
   id: string
@@ -40,7 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items, isInitialized])
 
-  const addToCart = (product: CartItem) => {
+  const addToCart = useCallback((product: CartItem) => {
     setItems(prev => {
       const existing = prev.find(item => item.id === product.id)
       if (existing) {
@@ -50,26 +50,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { ...product, quantity: 1 }]
     })
-  }
+  }, [])
 
-  const decreaseQuantity = (id: string) => {
+  const decreaseQuantity = useCallback((id: string) => {
     setItems(prev => prev.map(item => {
       if (item.id === id) {
         return { ...item, quantity: Math.max(0, item.quantity - 1) }
       }
       return item
     }).filter(item => item.quantity > 0)) // Si llega a 0, se borra
-  }
+  }, [])
 
-  const removeFromCart = (id: string) => {
+  const removeFromCart = useCallback((id: string) => {
     setItems(prev => prev.filter(item => item.id !== id))
-  }
+  }, [])
 
-  const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-  const count = items.reduce((sum, item) => sum + item.quantity, 0)
+  const total = useMemo(() => items.reduce((sum, item) => sum + (item.price * item.quantity), 0), [items])
+  const count = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items])
+
+  const contextValue = useMemo(() => ({
+    items,
+    addToCart,
+    removeFromCart,
+    decreaseQuantity,
+    total,
+    count
+  }), [items, addToCart, removeFromCart, decreaseQuantity, total, count])
 
   return (
-    <CartContext.Provider value={{ items, addToCart, removeFromCart, decreaseQuantity, total, count }}>
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   )
