@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react"
 
 export interface CartItem {
   id: string;
@@ -48,10 +48,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (isClient) localStorage.setItem("cart", JSON.stringify(items))
   }, [items, isClient])
 
-  const cartTotal = items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
-  const cartCount = items.reduce((acc, item) => acc + item.quantity, 0)
+  const cartTotal = useMemo(() => items.reduce((acc, item) => acc + (item.price * item.quantity), 0), [items])
+  const cartCount = useMemo(() => items.reduce((acc, item) => acc + item.quantity, 0), [items])
 
-  const addToCart = (product: Omit<CartItem, "quantity">, quantity: number = 1) => {
+  const addToCart = useCallback((product: Omit<CartItem, "quantity">, quantity: number = 1) => {
     setIsCartOpen(true) // TRUCO: Al agregar, abrimos el carrito automáticamente (opcional)
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id)
@@ -63,9 +63,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const newItem = { ...product, quantity: quantity } as CartItem
       return [...prev, newItem]
     })
-  }
+  }, [])
 
-  const removeItem = (productId: string) => {
+  const removeItem = useCallback((productId: string) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === productId)
       if (existing && existing.quantity > 1) {
@@ -75,31 +75,53 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return prev.filter((i) => i.id !== productId)
     })
-  }
+  }, [])
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
     setItems((prev) => {
         if (quantity <= 0) return prev.filter((i) => i.id !== productId)
         return prev.map((i) => i.id === productId ? { ...i, quantity: quantity } : i)
     })
-  }
+  }, [])
 
-  const removeFromCart = (productId: string) => {
+  const removeFromCart = useCallback((productId: string) => {
     setItems((prev) => prev.filter((i) => i.id !== productId))
-  }
+  }, [])
 
-  const clearCart = () => setItems([])
+  const clearCart = useCallback(() => setItems([]), [])
 
   // Funciones de control visual
-  const openCart = () => setIsCartOpen(true)
-  const closeCart = () => setIsCartOpen(false)
+  const openCart = useCallback(() => setIsCartOpen(true), [])
+  const closeCart = useCallback(() => setIsCartOpen(false), [])
+
+  const contextValue = useMemo(() => ({
+    items,
+    addToCart,
+    removeItem,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    cartTotal,
+    cartCount,
+    isCartOpen,
+    openCart,
+    closeCart
+  }), [
+    items,
+    addToCart,
+    removeItem,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    cartTotal,
+    cartCount,
+    isCartOpen,
+    openCart,
+    closeCart
+  ])
 
   return (
-    <CartContext.Provider value={{
-        items, addToCart, removeItem, updateQuantity, removeFromCart, clearCart,
-        cartTotal, cartCount,
-        isCartOpen, openCart, closeCart // Exportamos los controles
-    }}>
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   )
