@@ -97,11 +97,8 @@ export default function CreateProductForm({ isPro = false, productCount = 0 }: {
 
       const supabase = createClient();
 
-      // 1. Subir Imágenes (Client Side)
-      const uploadedUrls: string[] = [];
-
-      // Subir cada archivo secuencialmente
-      for (const file of files) {
+      // 1. Subir Imágenes en Paralelo (Client Side)
+      const uploadPromises = files.map(async (file) => {
            const fileExt = file.name.split('.').pop();
            const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
@@ -115,8 +112,10 @@ export default function CreateProductForm({ isPro = false, productCount = 0 }: {
               .from('products')
               .getPublicUrl(fileName);
 
-           uploadedUrls.push(data.publicUrl);
-      }
+           return data.publicUrl;
+      });
+
+      const uploadedUrls = await Promise.all(uploadPromises);
 
       // 2. Preparar Payload (Tipos Primitivos)
       const name = formData.get('name') as string;

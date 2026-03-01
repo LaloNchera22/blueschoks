@@ -77,11 +77,10 @@ export default function ProductForm({ isPro = false }: { isPro?: boolean }) {
         const priceStr = formData.get("price") as string
         const description = formData.get("description") as string
 
-        const uploadedUrls = []
         const supabase = createClient()
 
-        // 1. Subir todas las imágenes seleccionadas una por una
-        for (const file of files) {
+        // 1. Subir todas las imágenes seleccionadas en paralelo
+        const uploadPromises = files.map(async (file) => {
           const fileExt = file.name.split('.').pop()
           const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
 
@@ -90,19 +89,19 @@ export default function ProductForm({ isPro = false }: { isPro?: boolean }) {
             .upload(fileName, file)
 
           if (error) {
-              console.error("Upload error:", error)
-              // Continuamos con las siguientes imágenes o lanzamos error.
-              // En este caso, si falla una imagen importante es mejor avisar,
-              // pero el prompt dice "uploadedUrls.push(data.publicUrl)"
-              continue
+            console.error("Upload error:", error)
+            return null
           }
 
           const { data } = supabase.storage
             .from('product-media')
             .getPublicUrl(fileName)
 
-          uploadedUrls.push(data.publicUrl)
-        }
+          return data.publicUrl
+        })
+
+        const results = await Promise.all(uploadPromises)
+        const uploadedUrls = results.filter((url): url is string => url !== null)
 
         // 2. Guardar en la Base de Datos (Array)
         const productPayload = {
