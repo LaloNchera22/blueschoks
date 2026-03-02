@@ -42,12 +42,12 @@ export default function ProductSheet({ isPro = false, productToEdit, trigger }: 
           description: productToEdit.description || ""
         })
         const media = productToEdit.media || (productToEdit.image_url ? [productToEdit.image_url] : [])
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+
         setPreviews(media.map((url: string) => ({ url, type: 'image' })))
       } else {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+
         setFormDataState({ name: "", price: "", description: "" })
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+
         setPreviews([])
       }
     }

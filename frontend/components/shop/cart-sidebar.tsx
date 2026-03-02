@@ -27,11 +27,11 @@ export default function CartSidebar({ shop }: { shop: Shop }) {
     if (!shop || !shop.whatsapp) return null;
     const phone = shop.whatsapp.replace(/\D/g, '');
     // Format: Hola, quiero pedir: 1x ProdA ($100), 2x ProdB ($50) Total: $200
-    let itemList = items.map((item: CartItem) => {
+    const itemList = items.map((item: CartItem) => {
         return `${item.quantity}x ${item.name} (${formatPrice(item.price * item.quantity)})`
     }).join(", ");
 
-    let message = `Hola, quiero pedir:\n${itemList}\nTotal: ${formatPrice(cartTotal)}`
+    const message = `Hola, quiero pedir:\n${itemList}\nTotal: ${formatPrice(cartTotal)}`
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
   }, [shop, items, cartTotal])
 

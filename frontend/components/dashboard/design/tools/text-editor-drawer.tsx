@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 import { Slider } from '@/components/ui/slider';
 
 interface TextEditorDrawerProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   currentStyle: TextStyle;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onUpdate: (key: keyof TextStyle, value: any) => void;
