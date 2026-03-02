@@ -48,9 +48,9 @@ export default function SettingsForm({ initialData }: { initialData: InitialData
     if (state.success) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEditShop(false)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       setEditSlug(false)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       setEditContact(false)
     }
   }, [state.success])
@@ -79,10 +79,10 @@ export default function SettingsForm({ initialData }: { initialData: InitialData
       if (foundPrefix) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setPhonePrefix(foundPrefix.code)
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+
         setPhoneNumber(fullNumber.replace(foundPrefix.code.replace('+', ''), ''))
       } else {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+
         setPhoneNumber(fullNumber)
       }
     }

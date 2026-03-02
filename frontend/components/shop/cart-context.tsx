@@ -39,7 +39,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setIsClient(true)
     const savedCart = localStorage.getItem("cart")
     if (savedCart) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       try { setItems(JSON.parse(savedCart)) } catch (e) { console.error(e) }
     }
   }, [])

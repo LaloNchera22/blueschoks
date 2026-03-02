@@ -86,7 +86,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         {/* 2. Renderizado condicional de la imagen */}
         {avatarUrl ? (
           // Si hay avatar, intentamos cargarlo (requiere el fix de next.config.js)
-          // eslint-disable-next-line @next/next/no-img-element
+
           <img src={avatarUrl} style={imageStyle} alt="Avatar" />
         ) : (
           // FALLBACK: Si no hay avatar, mostramos un círculo placeholder
